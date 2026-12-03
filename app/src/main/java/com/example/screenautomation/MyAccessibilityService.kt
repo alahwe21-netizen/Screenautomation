@@ -238,16 +238,8 @@ class MyAccessibilityService : AccessibilityService() {
     }
 
     private fun performTapToReveal(screenWidth: Int, screenHeight: Int) {
-        val tapX: Float
-        val tapY: Float
-
-        if (tapTopRightNext) {
-            tapX = screenWidth * 0.90f
-            tapY = screenHeight * 0.08f
-        } else {
-            tapX = screenWidth * 0.50f
-            tapY = screenHeight * 0.50f
-        }
+        val tapX = if (tapTopRightNext) screenWidth * 0.90f else screenWidth * 0.50f
+        val tapY = if (tapTopRightNext) screenHeight * 0.08f else screenHeight * 0.50f
         tapTopRightNext = !tapTopRightNext
 
         val tapPath = Path().apply { moveTo(tapX, tapY) }
