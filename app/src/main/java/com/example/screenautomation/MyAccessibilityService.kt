@@ -19,10 +19,8 @@ class MyAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "MyAccessibilityService"
-
         private const val AUTO_SCROLL_INTERVAL_MS = 15_000L
         private const val SWIPE_DURATION_MS = 450L
-
         private const val EVENT_THROTTLE_MS = 350L
         private const val AD_POLLING_INTERVAL_MS = 1_000L
         private const val MAX_AD_POLLING_DURATION_MS = 25_000L
@@ -129,9 +127,7 @@ class MyAccessibilityService : AccessibilityService() {
         }
 
         val stroke = GestureDescription.StrokeDescription(swipePath, 0L, SWIPE_DURATION_MS)
-        val gesture = GestureDescription.Builder()
-            .addStroke(stroke)
-            .build()
+        val gesture = GestureDescription.Builder().addStroke(stroke).build()
 
         isGestureRunning = true
         val dispatched = dispatchGesture(
@@ -141,7 +137,6 @@ class MyAccessibilityService : AccessibilityService() {
                     isGestureRunning = false
                     Log.d(TAG, "Auto-scroll selesai.")
                 }
-
                 override fun onCancelled(gestureDescription: GestureDescription?) {
                     isGestureRunning = false
                     Log.w(TAG, "Auto-scroll dibatalkan.")
