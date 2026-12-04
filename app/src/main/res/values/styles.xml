@@ -2,11 +2,18 @@
 <resources>
     <style name="Theme.ScreenAutomation" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#18A999</item>
-        <item name="colorPrimary">#172033</item>
-        <item name="colorPrimaryVariant">#0E1524</item>
-        <item name="colorSecondary">#18A999</item>
-        <item name="android:navigationBarColor">?android:colorBackground</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorPrimary">@color/screen_primary</item>
+        <item name="colorPrimaryVariant">@color/screen_primary</item>
+        <item name="colorSecondary">@color/screen_secondary</item>
+        <item name="android:colorAccent">@color/screen_secondary</item>
+        <item name="android:windowBackground">@color/screen_background</item>
+        <item name="android:colorBackground">@color/screen_background</item>
+        <item name="colorSurface">@color/screen_surface</item>
+        <item name="android:textColorPrimary">@color/screen_text_primary</item>
+        <item name="android:textColorSecondary">@color/screen_text_secondary</item>
+        <item name="android:statusBarColor">@color/screen_background</item>
+        <item name="android:navigationBarColor">@color/screen_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
     </style>
 </resources>

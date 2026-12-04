@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen_primary">#8BE9DE</color>
+    <color name="screen_secondary">#18A999</color>
+    <color name="screen_background">#000000</color>
+    <color name="screen_surface">#0D0F12</color>
+    <color name="screen_text_primary">#F5F7FA</color>
+    <color name="screen_text_secondary">#B5BDC9</color>
+</resources>
