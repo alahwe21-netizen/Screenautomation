@@ -48,11 +48,12 @@ class MyAccessibilityService : AccessibilityService() {
             if (!isServiceActive) return
             if (AutomationPreferences.isEnabled(this@MyAccessibilityService) &&
                 AutomationPreferences.isAutoScrollEnabled(this@MyAccessibilityService) &&
-                !isAdSessionActive && !isGestureRunning
+                !isGestureRunning
             ) {
                 performAutoScroll()
             }
-            mainHandler.postDelayed(this, AUTO_SCROLL_INTERVAL_MS)
+            val intervalMs = AutomationPreferences.getScrollIntervalSeconds(this@MyAccessibilityService) * 1_000L
+            mainHandler.postDelayed(this, intervalMs.coerceAtLeast(AUTO_SCROLL_INTERVAL_MS / 3))
         }
     }
 
@@ -182,7 +183,8 @@ class MyAccessibilityService : AccessibilityService() {
                 visitedNodes = visitedNodes,
                 screenWidth = screenWidth,
                 screenHeight = screenHeight,
-                density = density
+                density = density,
+                detectionMode = AutomationPreferences.getDetectionMode(this)
             )
 
             if (isAdSessionActive &&
@@ -407,14 +409,15 @@ class MyAccessibilityService : AccessibilityService() {
             visitedNodes: MutableList<AccessibilityNodeInfo>,
             screenWidth: Int,
             screenHeight: Int,
-            density: Float
+            density: Float,
+            detectionMode: String
         ): ScreenAnalysis {
             val acc = ScanAccumulator()
             for (root in roots) {
                 if (acc.activePackageName == null) {
                     acc.activePackageName = root.packageName?.toString()
                 }
-                traverseNode(root, 0, visitedNodes, screenWidth, screenHeight, density, acc)
+                traverseNode(root, 0, visitedNodes, screenWidth, screenHeight, density, detectionMode, acc)
             }
 
             val qualifiedCandidate = acc.bestCandidate?.takeIf { it.score >= HIGH_SCORE_THRESHOLD }
@@ -436,16 +439,17 @@ class MyAccessibilityService : AccessibilityService() {
             screenWidth: Int,
             screenHeight: Int,
             density: Float,
+            detectionMode: String,
             acc: ScanAccumulator
         ) {
             if (depth > MAX_TRAVERSAL_DEPTH) return
-            inspectNode(node, visitedNodes, screenWidth, screenHeight, density, acc)
+            inspectNode(node, visitedNodes, screenWidth, screenHeight, density, detectionMode, acc)
 
             val childCount = node.childCount
             for (i in 0 until childCount) {
                 val child = node.getChild(i) ?: continue
                 visitedNodes.add(child)
-                traverseNode(child, depth + 1, visitedNodes, screenWidth, screenHeight, density, acc)
+                traverseNode(child, depth + 1, visitedNodes, screenWidth, screenHeight, density, detectionMode, acc)
             }
         }
 
@@ -455,6 +459,7 @@ class MyAccessibilityService : AccessibilityService() {
             screenWidth: Int,
             screenHeight: Int,
             density: Float,
+            detectionMode: String,
             acc: ScanAccumulator
         ) {
             if (!node.isVisibleToUser) return
@@ -486,7 +491,7 @@ class MyAccessibilityService : AccessibilityService() {
             if (!node.isEnabled) return
 
             val candidate = evaluateSkipCandidate(
-                node, textStr, descStr, bounds, visitedNodes, screenWidth, screenHeight, density
+                node, textStr, descStr, bounds, visitedNodes, screenWidth, screenHeight, density, detectionMode
             )
             if (candidate != null) {
                 val currentBest = acc.bestCandidate
@@ -514,7 +519,8 @@ class MyAccessibilityService : AccessibilityService() {
             visitedNodes: MutableList<AccessibilityNodeInfo>,
             screenWidth: Int,
             screenHeight: Int,
-            density: Float
+            density: Float,
+            detectionMode: String
         ): SkipCandidate? {
             if (
                 bounds.right <= 0 ||
@@ -523,7 +529,7 @@ class MyAccessibilityService : AccessibilityService() {
                 bounds.top >= screenHeight
             ) return null
 
-            val labelResult = scorePureSkipLabel(textStr, descStr) ?: return null
+            val labelResult = scorePureSkipLabel(textStr, descStr, detectionMode) ?: return null
             val safeDensity = if (density > 0f) density else 1f
             if (bounds.width() / safeDensity < 10f || bounds.height() / safeDensity < 10f) return null
 
@@ -551,7 +557,7 @@ class MyAccessibilityService : AccessibilityService() {
             }
         }
 
-        private fun scorePureSkipLabel(textStr: String, descStr: String): Pair<Int, String>? {
+        private fun scorePureSkipLabel(textStr: String, descStr: String, detectionMode: String): Pair<Int, String>? {
             val labels = listOf(textStr, descStr).filter { it.isNotEmpty() }
             if (labels.isEmpty()) return null
 
@@ -563,6 +569,10 @@ class MyAccessibilityService : AccessibilityService() {
                 val score = when {
                     PURE_SKIP_EXACT_REGEX.matches(normalized) -> 45
                     PURE_SKIP_PHRASE_REGEX.matches(normalized) -> 35
+                    detectionMode != AutomationPreferences.DETECTION_SAFE &&
+                        Regex(".*\\b(skip|lewati|close|tutup)\\b.*", RegexOption.IGNORE_CASE).matches(normalized) -> 28
+                    detectionMode == AutomationPreferences.DETECTION_SMART &&
+                        Regex(".*\\b(dismiss|not now|nanti)\\b.*", RegexOption.IGNORE_CASE).matches(normalized) -> 24
                     else -> 0
                 }
                 if (score > bestScore) {

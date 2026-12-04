@@ -67,7 +67,6 @@ class MainActivity : AppCompatActivity() {
                     R.id.nav_dashboard -> showDashboard()
                     R.id.nav_automation -> showAutomation()
                     R.id.nav_target_apps -> startActivity(Intent(this@MainActivity, TargetAppsActivity::class.java))
-                    R.id.nav_theme -> showThemeDialog()
                     R.id.nav_settings -> showSettings()
                     R.id.nav_help -> showInfo(R.string.help_title, R.string.help_text)
                     R.id.nav_about -> showInfo(R.string.about_title, R.string.about_text)
@@ -139,6 +138,12 @@ class MainActivity : AppCompatActivity() {
         contentArea.removeAllViews()
         addHeading(getString(R.string.settings_title), getString(R.string.settings_description))
         addPrimaryAction(getString(R.string.theme_title)) { showThemeDialog() }
+        addPrimaryAction(
+            getString(R.string.scroll_interval_setting, AutomationPreferences.getScrollIntervalSeconds(this))
+        ) { showScrollIntervalDialog() }
+        addPrimaryAction(
+            getString(R.string.detection_mode_setting, getDetectionModeLabel())
+        ) { showDetectionModeDialog() }
         addPrimaryAction(getString(R.string.choose_target_apps)) {
             startActivity(Intent(this, TargetAppsActivity::class.java))
         }
@@ -146,6 +151,48 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         showMessage(getString(R.string.settings_ready))
+    }
+
+    private fun getDetectionModeLabel(): String {
+        return when (AutomationPreferences.getDetectionMode(this)) {
+            AutomationPreferences.DETECTION_NORMAL -> getString(R.string.detection_mode_normal)
+            AutomationPreferences.DETECTION_SMART -> getString(R.string.detection_mode_smart)
+            else -> getString(R.string.detection_mode_safe)
+        }
+    }
+
+    private fun showScrollIntervalDialog() {
+        val values = intArrayOf(5, 10, 15, 30, 60)
+        val labels = values.map { getString(R.string.seconds_label, it) }.toTypedArray()
+        val current = values.indexOf(AutomationPreferences.getScrollIntervalSeconds(this)).coerceAtLeast(0)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.scroll_interval_title)
+            .setSingleChoiceItems(labels, current) { dialog, which ->
+                AutomationPreferences.setScrollIntervalSeconds(this, values[which])
+                dialog.dismiss()
+                showSettings()
+            }.show()
+    }
+
+    private fun showDetectionModeDialog() {
+        val labels = arrayOf(
+            getString(R.string.detection_mode_safe),
+            getString(R.string.detection_mode_normal),
+            getString(R.string.detection_mode_smart)
+        )
+        val modes = arrayOf(
+            AutomationPreferences.DETECTION_SAFE,
+            AutomationPreferences.DETECTION_NORMAL,
+            AutomationPreferences.DETECTION_SMART
+        )
+        val current = modes.indexOf(AutomationPreferences.getDetectionMode(this)).coerceAtLeast(0)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.detection_mode_title)
+            .setSingleChoiceItems(labels, current) { dialog, which ->
+                AutomationPreferences.setDetectionMode(this, modes[which])
+                dialog.dismiss()
+                showSettings()
+            }.show()
     }
 
     private fun showInfo(titleRes: Int, textRes: Int) {

@@ -32,6 +32,14 @@
     <string name="settings_title">Pengaturan</string>
     <string name="settings_description">Sesuaikan aplikasi tanpa mengubah izin Android.</string>
     <string name="settings_ready">Pengaturan siap digunakan.</string>
+    <string name="scroll_interval_setting">Interval auto-scroll: %1$d detik</string>
+    <string name="scroll_interval_title">Interval auto-scroll</string>
+    <string name="seconds_label">%1$d detik</string>
+    <string name="detection_mode_setting">Mode deteksi: %1$s</string>
+    <string name="detection_mode_title">Mode deteksi Skip</string>
+    <string name="detection_mode_safe">Aman</string>
+    <string name="detection_mode_normal">Normal</string>
+    <string name="detection_mode_smart">Cerdas</string>
     <string name="page_opened">Halaman dibuka.</string>
     <string name="dashboard_description">Utilitas indie kecil untuk rutinitas layar sehari-hari.</string>
     <string name="automation_description">Gunakan switch untuk menjeda automasi tanpa mematikan Accessibility Service.</string>
