@@ -18,6 +18,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name="com.example.screenautomation.TargetAppsActivity"
+            android:exported="false" />
+
         <service
             android:name="com.example.screenautomation.MyAccessibilityService"
             android:exported="true"

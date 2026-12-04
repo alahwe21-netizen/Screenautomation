@@ -11,6 +11,9 @@
     <string name="open_menu">Open menu</string>
     <string name="dashboard">Dashboard</string>
     <string name="automation">Automation</string>
+    <string name="target_apps">Target apps</string>
+    <string name="target_apps_description">Automation will only read and control the apps selected here. If no app is selected, automation stays paused.</string>
+    <string name="no_target_apps">No launchable apps found.</string>
     <string name="theme_title">Theme</string>
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>

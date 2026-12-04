@@ -11,6 +11,9 @@
     <string name="open_menu">Buka menu</string>
     <string name="dashboard">Dashboard</string>
     <string name="automation">Automasi</string>
+    <string name="target_apps">Aplikasi Target</string>
+    <string name="target_apps_description">Automasi hanya akan membaca dan mengontrol aplikasi yang dipilih. Jika tidak ada yang dipilih, automasi tetap dijeda.</string>
+    <string name="no_target_apps">Tidak ada aplikasi yang ditemukan.</string>
     <string name="theme_title">Tema</string>
     <string name="theme_system">Ikuti sistem</string>
     <string name="theme_light">Terang</string>

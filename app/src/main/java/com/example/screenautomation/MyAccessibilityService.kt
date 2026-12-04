@@ -13,6 +13,7 @@ import android.util.Log
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import java.util.Locale
 
 class MyAccessibilityService : AccessibilityService() {
@@ -92,7 +93,8 @@ class MyAccessibilityService : AccessibilityService() {
         if (!AutomationPreferences.isEnabled(this)) return
 
         val eventPkg = event.packageName?.toString()
-        if (eventPkg == packageName || eventPkg == "com.android.systemui") return
+        if (!isTargetPackage(eventPkg)) return
+        if (isKeyboardVisible()) return
 
         val eventType = event.eventType
         if (eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
@@ -121,6 +123,8 @@ class MyAccessibilityService : AccessibilityService() {
     }
 
     private fun performAutoScroll() {
+        if (!hasTargetWindowInForeground() || isKeyboardVisible()) return
+
         val (screenWidth, screenHeight) = getScreenSize()
         if (screenWidth <= 0 || screenHeight <= 0) return
 
@@ -267,6 +271,26 @@ class MyAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun isTargetPackage(packageName: String?): Boolean {
+        return packageName != null &&
+            packageName != this.packageName &&
+            TargetAppPreferences.isSelected(this, packageName)
+    }
+
+    private fun hasTargetWindowInForeground(): Boolean {
+        val windowList = windows
+        if (!windowList.isNullOrEmpty()) {
+            return windowList.any { window ->
+                isTargetPackage(window.root?.packageName?.toString())
+            }
+        }
+        return isTargetPackage(rootInActiveWindow?.packageName?.toString())
+    }
+
+    private fun isKeyboardVisible(): Boolean {
+        return windows?.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } == true
+    }
+
     private fun collectRootNodes(): List<AccessibilityNodeInfo> {
         val roots = mutableListOf<AccessibilityNodeInfo>()
         val windowList = windows
@@ -274,29 +298,33 @@ class MyAccessibilityService : AccessibilityService() {
             for (window in windowList) {
                 val root = window.root ?: continue
                 val pkg = root.packageName?.toString()
-                if (pkg != packageName && pkg != "com.android.systemui") {
+                if (isTargetPackage(pkg)) {
                     roots.add(root)
-                } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    @Suppress("DEPRECATION")
-                    runCatching { root.recycle() }
+                } else {
+                    recycleNodeIfNeeded(root)
                 }
             }
         }
         if (roots.isEmpty()) {
             rootInActiveWindow?.let { root ->
                 val pkg = root.packageName?.toString()
-                if (pkg != packageName && pkg != "com.android.systemui") {
+                if (isTargetPackage(pkg)) {
                     roots.add(root)
-                } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                    @Suppress("DEPRECATION")
-                    runCatching { root.recycle() }
                 } else {
-                    // Cabang else diperlukan karena if menjadi ekspresi terakhir di dalam lambda let.
-                    Unit
+                    recycleNodeIfNeeded(root)
                 }
             }
         }
         return roots
+    }
+
+    private fun recycleNodeIfNeeded(node: AccessibilityNodeInfo) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            @Suppress("DEPRECATION")
+            runCatching { node.recycle() }
+        } else {
+            Unit
+        }
     }
 
     private fun getScreenSize(): Pair<Int, Int> {
