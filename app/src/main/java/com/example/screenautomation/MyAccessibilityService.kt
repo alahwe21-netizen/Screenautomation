@@ -45,7 +45,9 @@ class MyAccessibilityService : AccessibilityService() {
     private val autoScrollRunnable = object : Runnable {
         override fun run() {
             if (!isServiceActive) return
-            if (!isAdSessionActive && !isGestureRunning) {
+            if (AutomationPreferences.isEnabled(this@MyAccessibilityService) &&
+                !isAdSessionActive && !isGestureRunning
+            ) {
                 performAutoScroll()
             }
             mainHandler.postDelayed(this, AUTO_SCROLL_INTERVAL_MS)
@@ -55,6 +57,10 @@ class MyAccessibilityService : AccessibilityService() {
     private val adPollingRunnable = object : Runnable {
         override fun run() {
             if (!isServiceActive || !isAdSessionActive) return
+            if (!AutomationPreferences.isEnabled(this@MyAccessibilityService)) {
+                endAdSession()
+                return
+            }
 
             val now = System.currentTimeMillis()
             if (now - adSessionStartTimestamp >= MAX_AD_POLLING_DURATION_MS) {
@@ -83,6 +89,7 @@ class MyAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (!isServiceActive || event == null) return
+        if (!AutomationPreferences.isEnabled(this)) return
 
         val eventPkg = event.packageName?.toString()
         if (eventPkg == packageName || eventPkg == "com.android.systemui") return

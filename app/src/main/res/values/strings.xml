@@ -2,4 +2,10 @@
 <resources>
     <string name="app_name">Screen Automation</string>
     <string name="accessibility_service_description">Layanan ini digunakan untuk otomatis menggeser layar dan melewati iklan.</string>
+    <string name="automation_toggle_label">Automasi ON/OFF</string>
+    <string name="automation_on">Automasi: ON</string>
+    <string name="automation_off">Automasi: OFF</string>
+    <string name="turn_on">NYALAKAN</string>
+    <string name="turn_off">MATIKAN</string>
+    <string name="automation_widget_description">Toggle cepat Screen Automation</string>
 </resources>

@@ -10,6 +10,7 @@ import android.view.Gravity
 import android.view.accessibility.AccessibilityManager
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
@@ -18,6 +19,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var tvInstruction: TextView
     private lateinit var btnOpenSettings: Button
+    private lateinit var automationSwitch: Switch
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,11 +35,21 @@ class MainActivity : AppCompatActivity() {
         }
 
         tvInstruction = TextView(this).apply {
-            text = "Aktifkan \"Screen Automation Service\" di Pengaturan Aksesibilitas untuk memulai auto-scroll dan deteksi skip iklan."
+            text = "Accessibility Service harus tetap aktif. Gunakan toggle di bawah untuk menyalakan atau mematikan automasi."
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(Color.DKGRAY)
             setPadding(0, 0, 0, spacingPx * 2)
+        }
+
+        automationSwitch = Switch(this).apply {
+            textSize = 16f
+            text = getString(R.string.automation_toggle_label)
+            isChecked = AutomationPreferences.isEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, isChecked ->
+                AutomationPreferences.setEnabled(this@MainActivity, isChecked)
+                AutomationWidgetProvider.refresh(this@MainActivity)
+            }
         }
 
         btnOpenSettings = Button(this).apply {
@@ -54,6 +66,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
             addView(tvStatus)
             addView(tvInstruction)
+            addView(automationSwitch)
             addView(btnOpenSettings)
         }
 
@@ -73,6 +86,9 @@ class MainActivity : AppCompatActivity() {
         } else {
             tvStatus.text = "Status Layanan: NONAKTIF"
             tvStatus.setTextColor(Color.parseColor("#C62828"))
+        }
+        if (::automationSwitch.isInitialized) {
+            automationSwitch.isChecked = AutomationPreferences.isEnabled(this)
         }
     }
 
