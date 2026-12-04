@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
                 when (item.itemId) {
                     R.id.nav_dashboard -> showDashboard()
                     R.id.nav_automation -> showAutomation()
-                    R.id.nav_target_apps -> startActivity(Intent(this, TargetAppsActivity::class.java))
+                    R.id.nav_target_apps -> startActivity(Intent(this@MainActivity, TargetAppsActivity::class.java))
                     R.id.nav_theme -> showThemeDialog()
                     R.id.nav_help -> showInfo(R.string.help_title, R.string.help_text)
                     R.id.nav_about -> showInfo(R.string.about_title, R.string.about_text)
