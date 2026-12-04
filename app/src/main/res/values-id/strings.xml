@@ -3,6 +3,8 @@
     <string name="app_name">Screen Automation</string>
     <string name="accessibility_service_description">Digunakan untuk menggulir layar otomatis dan melewati iklan.</string>
     <string name="automation_toggle_label">Automasi ON/OFF</string>
+    <string name="auto_scroll_toggle">Auto-scroll</string>
+    <string name="skip_detection_toggle">Deteksi tombol Skip</string>
     <string name="automation_on">Automasi: ON</string>
     <string name="automation_off">Automasi: OFF</string>
     <string name="turn_on">NYALAKAN</string>
@@ -14,6 +16,8 @@
     <string name="target_apps">Aplikasi Target</string>
     <string name="target_apps_description">Automasi hanya akan membaca dan mengontrol aplikasi yang dipilih. Jika tidak ada yang dipilih, automasi tetap dijeda.</string>
     <string name="no_target_apps">Tidak ada aplikasi yang ditemukan.</string>
+    <string name="no_target_apps_dashboard">Belum ada aplikasi target. Automasi dijeda.</string>
+    <string name="target_apps_dashboard">Aplikasi target (%1$d): %2$s</string>
     <string name="theme_title">Tema</string>
     <string name="theme_system">Ikuti sistem</string>
     <string name="theme_light">Terang</string>

@@ -47,6 +47,7 @@ class MyAccessibilityService : AccessibilityService() {
         override fun run() {
             if (!isServiceActive) return
             if (AutomationPreferences.isEnabled(this@MyAccessibilityService) &&
+                AutomationPreferences.isAutoScrollEnabled(this@MyAccessibilityService) &&
                 !isAdSessionActive && !isGestureRunning
             ) {
                 performAutoScroll()
@@ -58,7 +59,9 @@ class MyAccessibilityService : AccessibilityService() {
     private val adPollingRunnable = object : Runnable {
         override fun run() {
             if (!isServiceActive || !isAdSessionActive) return
-            if (!AutomationPreferences.isEnabled(this@MyAccessibilityService)) {
+            if (!AutomationPreferences.isEnabled(this@MyAccessibilityService) ||
+                !AutomationPreferences.isSkipDetectionEnabled(this@MyAccessibilityService)
+            ) {
                 endAdSession()
                 return
             }
@@ -90,7 +93,9 @@ class MyAccessibilityService : AccessibilityService() {
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (!isServiceActive || event == null) return
-        if (!AutomationPreferences.isEnabled(this)) return
+        if (!AutomationPreferences.isEnabled(this) ||
+            !AutomationPreferences.isSkipDetectionEnabled(this)
+        ) return
 
         val eventPkg = event.packageName?.toString()
         if (!isTargetPackage(eventPkg)) return

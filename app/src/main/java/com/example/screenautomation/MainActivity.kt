@@ -26,7 +26,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvPageTitle: TextView
     private lateinit var tvStatus: TextView
     private lateinit var tvInstruction: TextView
+    private lateinit var tvTargetSummary: TextView
     private lateinit var automationSwitch: Switch
+    private lateinit var autoScrollSwitch: Switch
+    private lateinit var skipDetectionSwitch: Switch
     private var currentDescriptionRes = R.string.dashboard_description
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -77,6 +80,10 @@ class MainActivity : AppCompatActivity() {
             gravity = Gravity.CENTER
             setPadding(0, 0, 0, spacingPx)
         }
+        tvTargetSummary = TextView(this).apply {
+            textSize = 14f
+            setPadding(0, spacingPx, 0, spacingPx)
+        }
         automationSwitch = Switch(this).apply {
             text = getString(R.string.automation_toggle_label)
             textSize = 16f
@@ -87,13 +94,30 @@ class MainActivity : AppCompatActivity() {
                 updateAutomationText()
             }
         }
+        autoScrollSwitch = Switch(this).apply {
+            text = getString(R.string.auto_scroll_toggle)
+            isChecked = AutomationPreferences.isAutoScrollEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, checked ->
+                AutomationPreferences.setAutoScrollEnabled(this@MainActivity, checked)
+            }
+        }
+        skipDetectionSwitch = Switch(this).apply {
+            text = getString(R.string.skip_detection_toggle)
+            isChecked = AutomationPreferences.isSkipDetectionEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, checked ->
+                AutomationPreferences.setSkipDetectionEnabled(this@MainActivity, checked)
+            }
+        }
         val settingsButton = Button(this).apply {
             text = getString(R.string.open_accessibility_settings)
             setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         }
         body.addView(tvStatus)
         body.addView(tvInstruction, LinearLayout.LayoutParams(-1, -2))
+        body.addView(tvTargetSummary, LinearLayout.LayoutParams(-1, -2))
         body.addView(automationSwitch)
+        body.addView(autoScrollSwitch)
+        body.addView(skipDetectionSwitch)
         body.addView(settingsButton)
         content.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
 
@@ -173,7 +197,23 @@ class MainActivity : AppCompatActivity() {
         tvStatus.text = if (serviceEnabled) getString(R.string.service_active) else getString(R.string.service_inactive)
         tvStatus.setTextColor(if (serviceEnabled) Color.rgb(46, 125, 50) else Color.rgb(198, 40, 40))
         automationSwitch.isChecked = AutomationPreferences.isEnabled(this)
+        autoScrollSwitch.isChecked = AutomationPreferences.isAutoScrollEnabled(this)
+        skipDetectionSwitch.isChecked = AutomationPreferences.isSkipDetectionEnabled(this)
+        updateTargetSummary()
         updateAutomationText()
+    }
+
+    private fun updateTargetSummary() {
+        val selected = TargetAppPreferences.getSelectedPackages(this)
+        if (selected.isEmpty()) {
+            tvTargetSummary.text = getString(R.string.no_target_apps_dashboard)
+            return
+        }
+        val names = selected.mapNotNull { packageName ->
+            runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString() }
+                .getOrNull()
+        }.sorted()
+        tvTargetSummary.text = getString(R.string.target_apps_dashboard, names.size, names.joinToString(", "))
     }
 
     private fun updateAutomationText() {
