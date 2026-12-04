@@ -36,6 +36,7 @@ class MyAccessibilityService : AccessibilityService() {
     private var isServiceActive = false
     private var isGestureRunning = false
     private var lastEventScanTimestamp = 0L
+    private var currentForegroundPackage: String? = null
 
     private var isAdSessionActive = false
     private var adSessionStartTimestamp = 0L
@@ -99,6 +100,11 @@ class MyAccessibilityService : AccessibilityService() {
         ) return
 
         val eventPkg = event.packageName?.toString()
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+        ) {
+            currentForegroundPackage = eventPkg
+        }
         if (!isTargetPackage(eventPkg)) return
         if (isKeyboardVisible()) return
 
@@ -198,7 +204,11 @@ class MyAccessibilityService : AccessibilityService() {
             }
 
             val candidate = analysis.bestSkipCandidate
-            if (candidate != null && !skipExecutor.isInCooldown()) {
+            val matchedLabel = candidate?.matchedLabel.orEmpty()
+            val candidateNeedsAdContext = matchedLabel.equals("x", ignoreCase = true) ||
+                matchedLabel in setOf("×", "✕", "✖")
+            val hasAdContext = analysis.hasAdIndicator || analysis.hasCountdownSignal || analysis.isFullscreenVideoLike
+            if (candidate != null && (!candidateNeedsAdContext || hasAdContext) && !skipExecutor.isInCooldown()) {
                 Log.i(TAG, "Tombol Skip aktif ditemukan: '${candidate.matchedLabel}' (skor=${candidate.score})")
                 skipExecutor.execute(candidate)
                 endAdSession()
@@ -285,6 +295,7 @@ class MyAccessibilityService : AccessibilityService() {
     }
 
     private fun hasTargetWindowInForeground(): Boolean {
+        if (isTargetPackage(currentForegroundPackage)) return true
         val windowList = windows
         if (!windowList.isNullOrEmpty()) {
             return windowList.any { window ->
@@ -381,7 +392,7 @@ class MyAccessibilityService : AccessibilityService() {
             private const val MAX_LABEL_LENGTH = 24
             private const val MAX_PARENT_CLIMB = 2
 
-            private val PURE_SKIP_EXACT_REGEX = Regex("^(skip|lewati|tutup|close|x|×|✕|✖)$", RegexOption.IGNORE_CASE)
+            private val PURE_SKIP_EXACT_REGEX = Regex("^(skip|lewati)$", RegexOption.IGNORE_CASE)
             private val PURE_SKIP_PHRASE_REGEX = Regex("^(skip\\s+ad|skip\\s+video|lewati\\s+iklan|tutup\\s+iklan|close\\s+ad)$", RegexOption.IGNORE_CASE)
 
             private val COUNTDOWN_PATTERNS = listOf(
