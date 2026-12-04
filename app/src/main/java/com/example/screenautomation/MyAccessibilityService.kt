@@ -283,6 +283,9 @@ class MyAccessibilityService : AccessibilityService() {
                 } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
                     @Suppress("DEPRECATION")
                     runCatching { root.recycle() }
+                } else {
+                    // Cabang else diperlukan karena if menjadi ekspresi terakhir di dalam lambda let.
+                    Unit
                 }
             }
         }
@@ -368,7 +371,9 @@ class MyAccessibilityService : AccessibilityService() {
         ): ScreenAnalysis {
             val acc = ScanAccumulator()
             for (root in roots) {
-                if (acc.activePackageName == null) acc.activePackageName = root.packageName?.toString()
+                if (acc.activePackageName == null) {
+                    acc.activePackageName = root.packageName?.toString()
+                }
                 traverseNode(root, 0, visitedNodes, screenWidth, screenHeight, density, acc)
             }
 
@@ -384,7 +389,15 @@ class MyAccessibilityService : AccessibilityService() {
             )
         }
 
-        private fun traverseNode(node: AccessibilityNodeInfo, depth: Int, visitedNodes: MutableList<AccessibilityNodeInfo>, screenWidth: Int, screenHeight: Int, density: Float, acc: ScanAccumulator) {
+        private fun traverseNode(
+            node: AccessibilityNodeInfo,
+            depth: Int,
+            visitedNodes: MutableList<AccessibilityNodeInfo>,
+            screenWidth: Int,
+            screenHeight: Int,
+            density: Float,
+            acc: ScanAccumulator
+        ) {
             if (depth > MAX_TRAVERSAL_DEPTH) return
             inspectNode(node, visitedNodes, screenWidth, screenHeight, density, acc)
 
@@ -396,7 +409,14 @@ class MyAccessibilityService : AccessibilityService() {
             }
         }
 
-        private fun inspectNode(node: AccessibilityNodeInfo, visitedNodes: MutableList<AccessibilityNodeInfo>, screenWidth: Int, screenHeight: Int, density: Float, acc: ScanAccumulator) {
+        private fun inspectNode(
+            node: AccessibilityNodeInfo,
+            visitedNodes: MutableList<AccessibilityNodeInfo>,
+            screenWidth: Int,
+            screenHeight: Int,
+            density: Float,
+            acc: ScanAccumulator
+        ) {
             if (!node.isVisibleToUser) return
             val bounds = Rect()
             node.getBoundsInScreen(bounds)
@@ -407,7 +427,14 @@ class MyAccessibilityService : AccessibilityService() {
 
             if (bounds.width() >= screenWidth * 0.85f && bounds.height() >= screenHeight * 0.65f) {
                 val className = node.className?.toString().orEmpty()
-                if (className.contains("Video", true) || className.contains("Surface", true) || className.contains("Texture", true) || className.contains("WebView", true) || className.contains("FrameLayout", true) || className.contains("RelativeLayout", true)) {
+                if (
+                    className.contains("Video", true) ||
+                    className.contains("Surface", true) ||
+                    className.contains("Texture", true) ||
+                    className.contains("WebView", true) ||
+                    className.contains("FrameLayout", true) ||
+                    className.contains("RelativeLayout", true)
+                ) {
                     acc.hasFullscreenMediaContainer = true
                 }
             }
@@ -418,10 +445,14 @@ class MyAccessibilityService : AccessibilityService() {
 
             if (!node.isEnabled) return
 
-            val candidate = evaluateSkipCandidate(node, textStr, descStr, bounds, visitedNodes, screenWidth, screenHeight, density)
+            val candidate = evaluateSkipCandidate(
+                node, textStr, descStr, bounds, visitedNodes, screenWidth, screenHeight, density
+            )
             if (candidate != null) {
                 val currentBest = acc.bestCandidate
-                if (currentBest == null || candidate.score > currentBest.score) acc.bestCandidate = candidate
+                if (currentBest == null || candidate.score > currentBest.score) {
+                    acc.bestCandidate = candidate
+                }
             }
         }
 
@@ -435,8 +466,23 @@ class MyAccessibilityService : AccessibilityService() {
             return COUNTDOWN_PATTERNS.any { it.matches(raw.trim().lowercase(Locale.ROOT)) }
         }
 
-        private fun evaluateSkipCandidate(node: AccessibilityNodeInfo, textStr: String, descStr: String, bounds: Rect, visitedNodes: MutableList<AccessibilityNodeInfo>, screenWidth: Int, screenHeight: Int, density: Float): SkipCandidate? {
-            if (bounds.right <= 0 || bounds.bottom <= 0 || bounds.left >= screenWidth || bounds.top >= screenHeight) return null
+        private fun evaluateSkipCandidate(
+            node: AccessibilityNodeInfo,
+            textStr: String,
+            descStr: String,
+            bounds: Rect,
+            visitedNodes: MutableList<AccessibilityNodeInfo>,
+            screenWidth: Int,
+            screenHeight: Int,
+            density: Float
+        ): SkipCandidate? {
+            if (
+                bounds.right <= 0 ||
+                bounds.bottom <= 0 ||
+                bounds.left >= screenWidth ||
+                bounds.top >= screenHeight
+            ) return null
+
             val labelResult = scorePureSkipLabel(textStr, descStr) ?: return null
             val safeDensity = if (density > 0f) density else 1f
             if (bounds.width() / safeDensity < 10f || bounds.height() / safeDensity < 10f) return null
@@ -444,7 +490,7 @@ class MyAccessibilityService : AccessibilityService() {
             val clickableTarget = resolveClickableTarget(node, visitedNodes, screenWidth, screenHeight) ?: return null
             val targetBounds = Rect()
             clickableTarget.getBoundsInScreen(targetBounds)
-            if (targetBounds.width() > screenWidth * 0.55f || targetBounds.height() > screenHeight * 0.25f) return null
+            if (targetBounds.width() > screenWidth * 0.55f || targetBounds.height() > screenHeight * 0.25f ) return null
 
             var totalScore = labelResult.first
             val centerXRatio = targetBounds.centerX().toFloat() / screenWidth.toFloat()
@@ -458,7 +504,11 @@ class MyAccessibilityService : AccessibilityService() {
             else if (targetWidthDp <= 140f && targetHeightDp <= 72f) totalScore += 25
 
             totalScore += 15
-            return if (totalScore >= HIGH_SCORE_THRESHOLD) SkipCandidate(clickableTarget, targetBounds, totalScore, labelResult.second) else null
+            return if (totalScore >= HIGH_SCORE_THRESHOLD) {
+                SkipCandidate(clickableTarget, targetBounds, totalScore, labelResult.second)
+            } else {
+                null
+            }
         }
 
         private fun scorePureSkipLabel(textStr: String, descStr: String): Pair<Int, String>? {
@@ -475,12 +525,20 @@ class MyAccessibilityService : AccessibilityService() {
                     PURE_SKIP_PHRASE_REGEX.matches(normalized) -> 35
                     else -> 0
                 }
-                if (score > bestScore) { bestScore = score; bestLabel = raw }
+                if (score > bestScore) {
+                    bestScore = score
+                    bestLabel = raw
+                }
             }
             return if (bestScore > 0) bestScore to bestLabel else null
         }
 
-        private fun resolveClickableTarget(node: AccessibilityNodeInfo, visitedNodes: MutableList<AccessibilityNodeInfo>, screenWidth: Int, screenHeight: Int): AccessibilityNodeInfo? {
+        private fun resolveClickableTarget(
+            node: AccessibilityNodeInfo,
+            visitedNodes: MutableList<AccessibilityNodeInfo>,
+            screenWidth: Int,
+            screenHeight: Int
+        ): AccessibilityNodeInfo? {
             if (isNodeClickable(node)) return node
             var current: AccessibilityNodeInfo? = node.parent
             var depth = 0
@@ -489,7 +547,10 @@ class MyAccessibilityService : AccessibilityService() {
                 if (current.isEnabled && isNodeClickable(current)) {
                     val parentBounds = Rect()
                     current.getBoundsInScreen(parentBounds)
-                    if (parentBounds.width() <= screenWidth * 0.55f && parentBounds.height() <= screenHeight * 0.25f) return current
+                    if (
+                        parentBounds.width() <= screenWidth * 0.55f &&
+                        parentBounds.height() <= screenHeight * 0.25f
+                    ) return current
                 }
                 current = current.parent
                 depth++
@@ -518,7 +579,11 @@ class MyAccessibilityService : AccessibilityService() {
                 Log.i(TAG, "Skip dieksekusi via ACTION_CLICK [${candidate.matchedLabel}].")
                 return
             }
-            dispatchTapAt(candidate.bounds.exactCenterX(), candidate.bounds.exactCenterY(), candidate.matchedLabel)
+            dispatchTapAt(
+                candidate.bounds.exactCenterX(),
+                candidate.bounds.exactCenterY(),
+                candidate.matchedLabel
+            )
         }
 
         private fun dispatchTapAt(x: Float, y: Float, label: String) {
@@ -539,7 +604,9 @@ class MyAccessibilityService : AccessibilityService() {
                 null
             )
 
-            if (!dispatched) Log.w(TAG, "Gagal mengirim gesture tap skip di ($x, $y) [$label].")
+            if (!dispatched) {
+                Log.w(TAG, "Gagal mengirim gesture tap skip di ($x, $y) [$label].")
+            }
         }
     }
 }
