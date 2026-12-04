@@ -3,9 +3,11 @@
 
     <application
         android:allowBackup="true"
+        android:icon="@drawable/ic_screen_automation"
         android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_screen_automation"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+        android:theme="@style/Theme.ScreenAutomation">
 
         <activity
             android:name="com.example.screenautomation.MainActivity"

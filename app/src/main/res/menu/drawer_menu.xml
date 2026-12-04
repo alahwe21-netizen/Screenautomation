@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/nav_dashboard" android:icon="@android:drawable/ic_menu_view" android:title="@string/dashboard" />
+        <item android:id="@+id/nav_automation" android:icon="@android:drawable/ic_media_play" android:title="@string/automation" />
+        <item android:id="@+id/nav_theme" android:icon="@android:drawable/ic_menu_preferences" android:title="@string/theme_title" />
+    </group>
+    <item android:id="@+id/nav_help" android:icon="@android:drawable/ic_menu_help" android:title="@string/help_title" />
+    <item android:id="@+id/nav_about" android:icon="@android:drawable/ic_menu_info_details" android:title="@string/about_title" />
+</menu>
