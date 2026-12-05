@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen Automation</string>
-    <string name="accessibility_service_description">Used to scroll the screen automatically and skip ads.</string>
+    <string name="accessibility_service_description">Used to scroll the screen automatically.</string>
     <string name="automation_toggle_label">Automation ON/OFF</string>
-    <string name="automation_on">Automation: ON</string>
-    <string name="automation_off">Automation: OFF</string>
-    <string name="turn_on">TURN ON</string>
-    <string name="turn_off">TURN OFF</string>
-    <string name="automation_widget_description">Quick Screen Automation toggle</string>
     <string name="open_menu">Open menu</string>
     <string name="dashboard">Dashboard</string>
     <string name="automation">Automation</string>
@@ -23,7 +18,7 @@
     <string name="automation_is_on">Automation is enabled.</string>
     <string name="automation_is_off">Automation is paused.</string>
     <string name="help_title">Help</string>
-    <string name="help_text">Enable Accessibility Service first, then turn Automation ON. You can also add the Screen Automation widget to your home screen.</string>
+    <string name="help_text">Enable Accessibility Service first, then turn Automation ON.</string>
     <string name="about_title">About</string>
-    <string name="about_text">Screen Automation is an indie utility for automatic scrolling and skip-button detection.</string>
+    <string name="about_text">Screen Automation is an indie utility for automatic scrolling.</string>
 </resources>
