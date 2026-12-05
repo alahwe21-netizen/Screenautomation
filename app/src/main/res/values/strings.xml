@@ -2,6 +2,7 @@
 <resources>
     <string name="app_name">Screen Automation</string>
     <string name="accessibility_service_description">Used to scroll the screen automatically.</string>
+    <string name="accessibility_auto_scroll_description">Service ini digunakan untuk auto scroll, bukan untuk mengumpulkan data.</string>
     <string name="automation_toggle_label">Automation ON/OFF</string>
     <string name="open_menu">Open menu</string>
     <string name="dashboard">Dashboard</string>
