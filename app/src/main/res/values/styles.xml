@@ -1,12 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Satu tema; putih/hitam ditentukan oleh values/ vs values-night/ (colors.xml). -->
     <style name="Theme.ScreenAutomation" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#18A999</item>
-        <item name="colorPrimary">#172033</item>
-        <item name="colorPrimaryVariant">#0E1524</item>
-        <item name="colorSecondary">#18A999</item>
-        <item name="android:navigationBarColor">?android:colorBackground</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:windowBackground">@color/sa_background</item>
+        <item name="android:colorBackground">@color/sa_background</item>
+        <item name="colorSurface">@color/sa_card</item>
+        <item name="colorOnSurface">@color/sa_text</item>
+        <item name="colorOnBackground">@color/sa_text</item>
+        <item name="colorPrimary">@color/sa_accent</item>
+        <item name="colorOnPrimary">@color/sa_on_accent</item>
+        <item name="colorSecondary">@color/sa_accent</item>
+        <item name="colorOnSecondary">@color/sa_on_accent</item>
+        <item name="android:statusBarColor">@color/sa_background</item>
+        <item name="android:windowLightStatusBar">@bool/sa_light_bars</item>
+    </style>
+
+    <style name="SaCard" parent="Widget.MaterialComponents.CardView">
+        <item name="cardBackgroundColor">@color/sa_card</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/sa_stroke</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <style name="SaSectionTitle">
+        <item name="android:textColor">@color/sa_text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="SaBody">
+        <item name="android:textColor">@color/sa_text_secondary</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:lineSpacingExtra">2dp</item>
     </style>
 </resources>

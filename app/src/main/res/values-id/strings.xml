@@ -1,29 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen Automation</string>
-    <string name="accessibility_service_description">Digunakan untuk menggulir layar otomatis dan melewati iklan.</string>
-    <string name="automation_toggle_label">Automasi ON/OFF</string>
-    <string name="automation_on">Automasi: ON</string>
-    <string name="automation_off">Automasi: OFF</string>
-    <string name="turn_on">NYALAKAN</string>
-    <string name="turn_off">MATIKAN</string>
-    <string name="automation_widget_description">Toggle cepat Screen Automation</string>
-    <string name="open_menu">Buka menu</string>
-    <string name="dashboard">Dashboard</string>
-    <string name="automation">Automasi</string>
-    <string name="theme_title">Tema</string>
-    <string name="theme_system">Ikuti sistem</string>
-    <string name="theme_light">Terang</string>
-    <string name="theme_amoled">AMOLED hitam</string>
+    <string name="subtitle">Auto scroll tanpa tangan</string>
+    <string name="accessibility_service_description">Menggulir layar otomatis, mendeteksi akhir daftar, dan mengingat kecepatan tiap aplikasi. Isi layar hanya diproses di perangkat kamu.</string>
+
+    <string name="service_active">Service aktif</string>
+    <string name="service_inactive">Service belum aktif</string>
+    <string name="service_hint_active">Buka aplikasi apa pun dan kontrol melayang akan muncul.</string>
+    <string name="service_hint_inactive">Aktifkan Screen Automation di pengaturan Aksesibilitas untuk mulai.</string>
     <string name="open_accessibility_settings">Buka Pengaturan Aksesibilitas</string>
-    <string name="dashboard_description">Utilitas indie kecil untuk rutinitas layar sehari-hari.</string>
-    <string name="automation_description">Gunakan switch untuk menjeda automasi tanpa mematikan Accessibility Service.</string>
-    <string name="service_active">Accessibility Service: AKTIF</string>
-    <string name="service_inactive">Accessibility Service: NONAKTIF</string>
-    <string name="automation_is_on">Automasi sedang aktif.</string>
-    <string name="automation_is_off">Automasi sedang dijeda.</string>
-    <string name="help_title">Bantuan</string>
-    <string name="help_text">Aktifkan Accessibility Service terlebih dahulu, lalu nyalakan Automasi. Anda juga dapat menambahkan widget Screen Automation ke layar utama.</string>
-    <string name="about_title">Tentang</string>
-    <string name="about_text">Screen Automation adalah utilitas indie untuk auto-scroll dan deteksi tombol skip.</string>
+
+    <string name="section_control">Auto scroll</string>
+    <string name="automation_toggle_label">Aktifkan auto scroll</string>
+    <string name="floating_toggle_label">Kontrol melayang</string>
+    <string name="play">Putar</string>
+    <string name="pause">Jeda</string>
+    <string name="faster">Lebih cepat</string>
+    <string name="slower">Lebih lambat</string>
+    <string name="drag_handle">Geser untuk memindahkan</string>
+    <string name="speed_label">Kecepatan: %1$s</string>
+
+    <string name="state_idle">Siap</string>
+    <string name="state_countdown">Memulai…</string>
+    <string name="state_scrolling">Menggulir</string>
+    <string name="state_paused">Dijeda</string>
+    <string name="state_stopped">Berhenti. Tekan putar untuk mulai lagi.</string>
+    <string name="state_off">Auto scroll dimatikan.</string>
+    <string name="service_required">Aktifkan service aksesibilitas dulu untuk memakai kontrol ini.</string>
+
+    <string name="section_profiles">Kecepatan per aplikasi</string>
+    <string name="profiles_empty">Belum ada aplikasi tersimpan. Ubah kecepatan saat memakai sebuah aplikasi, dan kecepatan itu tersimpan otomatis untuk aplikasi tersebut.</string>
+    <string name="profile_delete">Hapus kecepatan tersimpan</string>
+
+    <string name="section_appearance">Tampilan</string>
+    <string name="theme_light">Putih</string>
+    <string name="theme_dark">Hitam</string>
 </resources>

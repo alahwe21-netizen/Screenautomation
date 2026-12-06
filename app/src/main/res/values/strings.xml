@@ -1,29 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Screen Automation</string>
-    <string name="accessibility_service_description">Used to scroll the screen automatically and skip ads.</string>
-    <string name="automation_toggle_label">Automation ON/OFF</string>
-    <string name="automation_on">Automation: ON</string>
-    <string name="automation_off">Automation: OFF</string>
-    <string name="turn_on">TURN ON</string>
-    <string name="turn_off">TURN OFF</string>
-    <string name="automation_widget_description">Quick Screen Automation toggle</string>
-    <string name="open_menu">Open menu</string>
-    <string name="dashboard">Dashboard</string>
-    <string name="automation">Automation</string>
-    <string name="theme_title">Theme</string>
-    <string name="theme_system">Follow system</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_amoled">AMOLED black</string>
+    <string name="subtitle">Hands-free auto scroll</string>
+    <string name="accessibility_service_description">Scrolls the screen automatically, detects the end of a list and remembers the speed for each app. Screen content is processed on your device only.</string>
+
+    <string name="service_active">Service is active</string>
+    <string name="service_inactive">Service is not active</string>
+    <string name="service_hint_active">Open any app and the floating control will appear.</string>
+    <string name="service_hint_inactive">Turn on Screen Automation in Accessibility settings to start.</string>
     <string name="open_accessibility_settings">Open Accessibility Settings</string>
-    <string name="dashboard_description">A small indie utility for everyday screen routines.</string>
-    <string name="automation_description">Use the switch to pause automation without disabling Accessibility Service.</string>
-    <string name="service_active">Accessibility Service: ACTIVE</string>
-    <string name="service_inactive">Accessibility Service: INACTIVE</string>
-    <string name="automation_is_on">Automation is enabled.</string>
-    <string name="automation_is_off">Automation is paused.</string>
-    <string name="help_title">Help</string>
-    <string name="help_text">Enable Accessibility Service first, then turn Automation ON. You can also add the Screen Automation widget to your home screen.</string>
-    <string name="about_title">About</string>
-    <string name="about_text">Screen Automation is an indie utility for automatic scrolling and skip-button detection.</string>
+
+    <string name="section_control">Auto scroll</string>
+    <string name="automation_toggle_label">Enable auto scroll</string>
+    <string name="floating_toggle_label">Floating control</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="faster">Faster</string>
+    <string name="slower">Slower</string>
+    <string name="drag_handle">Drag to move</string>
+    <string name="speed_label">Speed: %1$s</string>
+
+    <string name="state_idle">Ready</string>
+    <string name="state_countdown">Starting…</string>
+    <string name="state_scrolling">Scrolling</string>
+    <string name="state_paused">Paused</string>
+    <string name="state_stopped">Stopped. Press play to start again.</string>
+    <string name="state_off">Auto scroll is turned off.</string>
+    <string name="service_required">Enable the accessibility service first to use these controls.</string>
+
+    <string name="section_profiles">Per-app speed</string>
+    <string name="profiles_empty">No saved apps yet. Change the speed while using an app and it is saved for that app automatically.</string>
+    <string name="profile_delete">Remove saved speed</string>
+
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_light">White</string>
+    <string name="theme_dark">Black</string>
 </resources>

@@ -3,200 +3,248 @@ package com.example.screenautomation
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.provider.Settings
-import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityManager
-import android.widget.Button
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.GravityCompat
-import androidx.drawerlayout.widget.DrawerLayout
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.navigation.NavigationView
+import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.slider.Slider
+import com.google.android.material.switchmaterial.SwitchMaterial
+import java.util.Locale
+import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
+/**
+ * Layar utama. Semua kontrol (play/pause, slider) hanya bicara ke [ScrollController]
+ * lewat [ScrollControllerRegistry]; tidak ada akses langsung ke AccessibilityService.
+ *
+ * ASUMSI: coroutine UI hidup antara onStart dan onStop, dan dibatalkan di onStop.
+ */
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var drawer: DrawerLayout
-    private lateinit var tvPageTitle: TextView
-    private lateinit var tvStatus: TextView
-    private lateinit var tvInstruction: TextView
-    private lateinit var automationSwitch: Switch
-    private var currentDescriptionRes = R.string.dashboard_description
+    private lateinit var statusDot: View
+    private lateinit var tvServiceStatus: TextView
+    private lateinit var tvServiceHint: TextView
+    private lateinit var switchAutomation: SwitchMaterial
+    private lateinit var switchFloating: SwitchMaterial
+    private lateinit var btnPlayPause: FloatingActionButton
+    private lateinit var tvState: TextView
+    private lateinit var tvSpeed: TextView
+    private lateinit var sliderSpeed: Slider
+    private lateinit var profilesContainer: LinearLayout
+    private lateinit var tvProfilesEmpty: TextView
+    private lateinit var themeGroup: MaterialButtonToggleGroup
+
+    private var uiScope: CoroutineScope? = null
+    private var controllerJob: Job? = null
+
+    private var controller: ScrollController? = null
+    private var lastState = ScrollState.IDLE
+    private var lastSpeed = ScrollController.DEFAULT_SPEED
+    private var updatingUi = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         ThemePreferences.apply(this)
         super.onCreate(savedInstanceState)
-        setContentView(createContentView())
+        setContentView(R.layout.activity_main)
+        bindViews()
+        setUpListeners()
     }
 
-    private fun createContentView(): View {
-        val density = resources.displayMetrics.density
-        val paddingPx = (24 * density).toInt()
-        val spacingPx = (16 * density).toInt()
-
-        drawer = DrawerLayout(this)
-        val content = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundColor(resolveColor(android.R.color.background_dark, android.R.color.white))
-        }
-
-        val toolbar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(8, 8, 16, 8)
-        }
-        val menuButton = ImageButton(this).apply {
-            setImageResource(android.R.drawable.ic_menu_sort_by_size)
-            contentDescription = getString(R.string.open_menu)
-            setOnClickListener { drawer.openDrawer(GravityCompat.START) }
-        }
-        tvPageTitle = TextView(this).apply {
-            text = getString(R.string.dashboard)
-            textSize = 21f
-            setTextColor(resolveColor(android.R.color.primary_text_light, android.R.color.primary_text_dark))
-            setPadding(8, 0, 0, 0)
-        }
-        toolbar.addView(menuButton, LinearLayout.LayoutParams(52, 52))
-        toolbar.addView(tvPageTitle, LinearLayout.LayoutParams(0, 64, 1f))
-        content.addView(toolbar)
-
-        val body = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(paddingPx, paddingPx, paddingPx, paddingPx)
-        }
-        tvStatus = TextView(this).apply { textSize = 20f; gravity = Gravity.CENTER }
-        tvInstruction = TextView(this).apply {
-            textSize = 15f
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, spacingPx)
-        }
-        automationSwitch = Switch(this).apply {
-            text = getString(R.string.automation_toggle_label)
-            textSize = 16f
-            isChecked = AutomationPreferences.isEnabled(this@MainActivity)
-            setOnCheckedChangeListener { _, checked ->
-                AutomationPreferences.setEnabled(this@MainActivity, checked)
-                AutomationWidgetProvider.refresh(this@MainActivity)
-                updateAutomationText()
+    override fun onStart() {
+        super.onStart()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+        uiScope = scope
+        scope.launch {
+            ScrollControllerRegistry.controller.collect { current ->
+                controllerJob?.cancel()
+                controller = current
+                render()
+                controllerJob = scope.launch { observe(current) }
             }
         }
-        val settingsButton = Button(this).apply {
-            text = getString(R.string.open_accessibility_settings)
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        }
-        body.addView(tvStatus)
-        body.addView(tvInstruction, LinearLayout.LayoutParams(-1, -2))
-        body.addView(automationSwitch)
-        body.addView(settingsButton)
-        content.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+    }
 
-        val navigation = NavigationView(this).apply {
-            inflateMenu(R.menu.drawer_menu)
-            setNavigationItemSelectedListener { item ->
-                when (item.itemId) {
-                    R.id.nav_dashboard -> showDashboard()
-                    R.id.nav_automation -> showAutomation()
-                    R.id.nav_theme -> showThemeDialog()
-                    R.id.nav_help -> showInfo(R.string.help_title, R.string.help_text)
-                    R.id.nav_about -> showInfo(R.string.about_title, R.string.about_text)
-                }
-                drawer.closeDrawer(GravityCompat.START)
-                true
-            }
-        }
-        drawer.addView(content, DrawerLayout.LayoutParams(-1, -1))
-        drawer.addView(navigation, DrawerLayout.LayoutParams((300 * density).toInt(), -1).apply {
-            gravity = GravityCompat.START
-        })
-        return drawer.also { showDashboard() }
+    override fun onStop() {
+        uiScope?.cancel()
+        uiScope = null
+        controllerJob = null
+        super.onStop()
     }
 
     override fun onResume() {
         super.onResume()
-        if (::tvStatus.isInitialized) updateServiceStatusUi()
+        refreshServiceStatus()
+        refreshSwitches()
+        renderProfiles()
+        render()
     }
 
-    private fun showDashboard() {
-        tvPageTitle.text = getString(R.string.dashboard)
-        currentDescriptionRes = R.string.dashboard_description
-        updateServiceStatusUi()
-    }
-
-    private fun showAutomation() {
-        tvPageTitle.text = getString(R.string.automation)
-        currentDescriptionRes = R.string.automation_description
-        updateServiceStatusUi()
-    }
-
-    private fun showInfo(titleRes: Int, textRes: Int) {
-        tvPageTitle.text = getString(titleRes)
-        currentDescriptionRes = textRes
-        updateServiceStatusUi()
-    }
-
-    private fun showThemeDialog() {
-        val options = arrayOf(
-            getString(R.string.theme_system),
-            getString(R.string.theme_light),
-            getString(R.string.theme_amoled)
-        )
-        val current = when (ThemePreferences.getTheme(this)) {
-            ThemePreferences.LIGHT -> 1
-            ThemePreferences.AMOLED -> 2
-            else -> 0
+    private suspend fun observe(current: ScrollController?) {
+        if (current == null) return
+        coroutineScope {
+            launch { current.state.collect { lastState = it; render() } }
+            launch { current.speed.collect { lastSpeed = it; render() } }
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.theme_title)
-            .setSingleChoiceItems(options, current) { dialog, which ->
-                val theme = when (which) {
-                    1 -> ThemePreferences.LIGHT
-                    2 -> ThemePreferences.AMOLED
-                    else -> ThemePreferences.SYSTEM
-                }
+    }
+
+    private fun bindViews() {
+        statusDot = findViewById(R.id.status_dot)
+        tvServiceStatus = findViewById(R.id.tv_service_status)
+        tvServiceHint = findViewById(R.id.tv_service_hint)
+        switchAutomation = findViewById(R.id.switch_automation)
+        switchFloating = findViewById(R.id.switch_floating)
+        btnPlayPause = findViewById(R.id.btn_play_pause)
+        tvState = findViewById(R.id.tv_state)
+        tvSpeed = findViewById(R.id.tv_speed)
+        sliderSpeed = findViewById(R.id.slider_speed)
+        profilesContainer = findViewById(R.id.profiles_container)
+        tvProfilesEmpty = findViewById(R.id.tv_profiles_empty)
+        themeGroup = findViewById(R.id.theme_group)
+    }
+
+    private fun setUpListeners() {
+        findViewById<MaterialButton>(R.id.btn_open_settings).setOnClickListener {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+
+        switchAutomation.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            AutomationPreferences.setEnabled(this, checked)
+            render()
+        }
+        switchFloating.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            AutomationPreferences.setFloatingEnabled(this, checked)
+        }
+
+        btnPlayPause.setOnClickListener { controller?.togglePlayPause() }
+
+        sliderSpeed.addOnChangeListener { _, value, fromUser ->
+            if (fromUser) controller?.setSpeed(value)
+        }
+
+        // Set pilihan awal SEBELUM memasang listener agar tidak memicu recreate().
+        themeGroup.check(
+            if (ThemePreferences.getTheme(this) == ThemePreferences.DARK) R.id.btn_theme_dark
+            else R.id.btn_theme_light
+        )
+        themeGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val theme = if (checkedId == R.id.btn_theme_dark) ThemePreferences.DARK else ThemePreferences.LIGHT
+            if (theme != ThemePreferences.getTheme(this)) {
                 ThemePreferences.setTheme(this, theme)
-                dialog.dismiss()
                 recreate()
             }
-            .show()
-    }
-
-    private fun updateServiceStatusUi() {
-        val serviceEnabled = isAccessibilityServiceEnabled()
-        tvStatus.text = if (serviceEnabled) getString(R.string.service_active) else getString(R.string.service_inactive)
-        tvStatus.setTextColor(if (serviceEnabled) Color.rgb(46, 125, 50) else Color.rgb(198, 40, 40))
-        automationSwitch.isChecked = AutomationPreferences.isEnabled(this)
-        updateAutomationText()
-    }
-
-    private fun updateAutomationText() {
-        val statusText = if (AutomationPreferences.isEnabled(this)) {
-            getString(R.string.automation_is_on)
-        } else {
-            getString(R.string.automation_is_off)
         }
-        tvInstruction.text = getString(currentDescriptionRes) + "\n\n" + statusText
     }
+
+    private fun refreshSwitches() {
+        updatingUi = true
+        switchAutomation.isChecked = AutomationPreferences.isEnabled(this)
+        switchFloating.isChecked = AutomationPreferences.isFloatingEnabled(this)
+        updatingUi = false
+    }
+
+    private fun refreshServiceStatus() {
+        val active = isAccessibilityServiceEnabled()
+        tvServiceStatus.setText(if (active) R.string.service_active else R.string.service_inactive)
+        tvServiceHint.setText(if (active) R.string.service_hint_active else R.string.service_hint_inactive)
+        statusDot.backgroundTintList = ColorStateList.valueOf(
+            ContextCompat.getColor(this, if (active) R.color.sa_ok else R.color.sa_bad)
+        )
+    }
+
+    /** Menggambar ulang kontrol dari state terakhir. Satu-satunya tempat UI kontrol diubah. */
+    private fun render() {
+        val current = controller
+        val enabled = AutomationPreferences.isEnabled(this)
+        val usable = current != null && enabled
+
+        btnPlayPause.isEnabled = usable
+        btnPlayPause.alpha = if (usable) 1f else 0.4f
+        sliderSpeed.isEnabled = current != null
+
+        val playing = usable && (lastState == ScrollState.SCROLLING || lastState == ScrollState.COUNTDOWN)
+        btnPlayPause.setImageResource(
+            if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play
+        )
+        btnPlayPause.contentDescription = getString(if (playing) R.string.pause else R.string.play)
+
+        tvState.setText(
+            when {
+                current == null -> R.string.service_required
+                !enabled -> R.string.state_off
+                else -> when (lastState) {
+                    ScrollState.IDLE -> R.string.state_idle
+                    ScrollState.COUNTDOWN -> R.string.state_countdown
+                    ScrollState.SCROLLING -> R.string.state_scrolling
+                    ScrollState.PAUSED -> R.string.state_paused
+                    ScrollState.STOPPED -> R.string.state_stopped
+                }
+            }
+        )
+
+        tvSpeed.text = getString(R.string.speed_label, formatSpeed(lastSpeed))
+        if (!sliderSpeed.isPressed) {
+            // Slider hanya menerima nilai kelipatan 0.25 dalam 0.5..2.0.
+            val snapped = ((lastSpeed * 4f).roundToInt() / 4f)
+                .coerceIn(ScrollController.MIN_SPEED, ScrollController.MAX_SPEED)
+            sliderSpeed.value = snapped
+        }
+    }
+
+    private fun renderProfiles() {
+        val store = AppProfileStore(this)
+        val profiles = store.all().map { (pkg, speed) -> Triple(pkg, appLabel(pkg), speed) }
+            .sortedBy { it.second.lowercase(Locale.ROOT) }
+
+        profilesContainer.removeAllViews()
+        tvProfilesEmpty.visibility = if (profiles.isEmpty()) View.VISIBLE else View.GONE
+
+        for ((pkg, label, speed) in profiles) {
+            val row = layoutInflater.inflate(R.layout.item_profile, profilesContainer, false)
+            row.findViewById<TextView>(R.id.tv_profile_name).text = label
+            row.findViewById<TextView>(R.id.tv_profile_speed).text = formatSpeed(speed)
+            row.findViewById<ImageButton>(R.id.btn_profile_delete).setOnClickListener {
+                store.remove(pkg)
+                renderProfiles()
+            }
+            profilesContainer.addView(row)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun appLabel(packageName: String): String = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(packageName, 0)).toString()
+    } catch (e: Exception) {
+        // Android 11+ menyembunyikan paket lain tanpa izin khusus; tampilkan nama paket.
+        packageName
+    }
+
+    private fun formatSpeed(speed: Float): String = String.format(Locale.US, "%.2fx", speed)
 
     private fun isAccessibilityServiceEnabled(): Boolean {
         val manager = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).any { info ->
-            val serviceInfo = info.resolveInfo.serviceInfo
-            serviceInfo.packageName == packageName && serviceInfo.name == MyAccessibilityService::class.java.name
-        }
-    }
-
-    private fun resolveColor(lightColor: Int, darkColor: Int): Int {
-        return if (resources.configuration.uiMode and 0x30 == 0x20) {
-            getColor(darkColor)
-        } else {
-            getColor(lightColor)
-        }
+        return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+            .any { info ->
+                val serviceInfo = info.resolveInfo.serviceInfo
+                serviceInfo.packageName == packageName &&
+                    serviceInfo.name == MyAccessibilityService::class.java.name
+            }
     }
 }

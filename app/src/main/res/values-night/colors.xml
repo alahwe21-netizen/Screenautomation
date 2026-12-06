@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sa_background">#000000</color>
+    <color name="sa_card">#111214</color>
+    <color name="sa_stroke">#26292E</color>
+    <color name="sa_text">#F2F4F7</color>
+    <color name="sa_text_secondary">#9AA3AF</color>
+    <color name="sa_accent">#2DD4BF</color>
+    <color name="sa_on_accent">#00110E</color>
+    <color name="sa_ok">#4ADE80</color>
+    <color name="sa_bad">#F87171</color>
+</resources>
